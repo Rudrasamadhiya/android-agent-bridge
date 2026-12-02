@@ -155,6 +155,12 @@ export default function Docs() {
 
           <h2 id="changelog">Changelog</h2>
           <div className="change">
+            <div className="change-head"><b>v1.0.1</b><span>December 2026</span></div>
+            <ul className="doc-list">
+              <li>Clearer MCP tool descriptions: each one points to the right related tool, and tools that open a page describe exactly what they return.</li>
+            </ul>
+          </div>
+          <div className="change">
             <div className="change-head"><b>v1.0.0</b><span>December 2026</span></div>
             <ul className="doc-list">
               <li>First stable release. The tool names, arguments and CLI commands are now stable and follow semantic versioning.</li>

@@ -19,6 +19,7 @@ const after = {
   settle: z.number().int().min(0).optional().describe(SETTLE_HELP),
 };
 const RETURNS_OUTLINE = 'Returns a one-line confirmation followed by the updated numbered element list (unless after=false).';
+const RETURNS_OPENED = 'Returns a one-line confirmation followed by the numbered element list of the page that opened, so you can act on it right away.';
 
 // MCP tool annotations: tell clients what a tool does to the world.
 const READ = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
@@ -185,7 +186,7 @@ export function registerTools(server, bridge) {
   server.registerTool('phone_apps', {
     title: 'List installed apps',
     description: 'List the apps installed on the phone that have a launcher icon, one per line as "Label — package". '
-      + 'Use it to find the exact name or package for phone_open_app, phone_stop_app or phone_settings app=. Read-only.',
+      + 'Use it to find the exact name or package for phone_open_app, phone_stop_app or phone_settings app=; you do not need it before phone_open_app when you know the app\'s name. Read-only; system services without a launcher icon are not listed.',
     inputSchema: { filter: z.string().optional().describe('Case-insensitive substring; only apps whose label or package contains it are listed (default: all).') },
     annotations: READ,
   }, wrap(async (a) => {
@@ -220,7 +221,7 @@ export function registerTools(server, bridge) {
 
   server.registerTool('phone_volume', {
     title: 'Volume',
-    description: 'Read or change a volume stream without touching the screen. Returns JSON with every stream\'s level and max, plus the ringer mode. '
+    description: 'Read or change a volume stream without touching the screen. Returns JSON with every stream\'s level and max, plus the ringer mode. Use it for loudness; to switch between normal, vibrate and silent use phone_toggle setting="ringer", and for Do Not Disturb phone_toggle setting="dnd". '
       + 'action "get" (default) only reads. Changing volume is reversible; "mute" on the ring stream may switch the phone to vibrate.',
     inputSchema: {
       stream: z.enum(['media', 'ring', 'notification', 'alarm', 'call', 'system']).optional().describe('Which volume (default "media").'),
@@ -232,7 +233,7 @@ export function registerTools(server, bridge) {
 
   server.registerTool('phone_brightness', {
     title: 'Screen brightness',
-    description: 'Read or set screen brightness. Returns JSON {level 0-100, auto}. Reversible. '
+    description: 'Read or set screen brightness. Returns JSON {level 0-100, auto}. Reversible. Use it for brightness only; rotation, flashlight and Do Not Disturb are in phone_toggle. If it fails with a permission error, nothing was changed. '
       + 'Setting it needs the "Modify system settings" permission once: grant it with phone_permissions grant=true over USB; otherwise the phone opens that settings page and the user must allow it.',
     inputSchema: { value: z.string().optional().describe('"get" (default), a level "0"-"100" (switches auto off), "auto" or "manual".') },
     annotations: act({ idempotentHint: true }),
@@ -261,7 +262,7 @@ export function registerTools(server, bridge) {
     title: 'Open a settings page',
     description: 'Jump straight to a system settings page instead of navigating Settings by hand. It only opens the page; change things with phone_tap/phone_toggle afterwards. '
       + 'Pages: settings, wifi, bluetooth, mobile-data, airplane, hotspot, nfc, location, display, sound, battery, storage, apps, notifications, security, privacy, accessibility, date, language, keyboard, developer, about, dnd, cast, vpn; Android 10+ panels: wifi-panel, internet-panel, volume-panel. '
-      + 'Or app=<package> for an app\'s info page (permissions, storage, force stop). ' + RETURNS_OUTLINE,
+      + 'Or app=<package> for an app\'s info page (permissions, storage, force stop). ' + RETURNS_OPENED,
     inputSchema: {
       page: z.string().optional().describe('Settings page name from the list in the description (default "settings", the main page).'),
       app: z.string().optional().describe('Package name; opens that app\'s info page instead of page.'),
@@ -272,7 +273,8 @@ export function registerTools(server, bridge) {
   server.registerTool('phone_open_link', {
     title: 'Open a link',
     description: 'Open a URL on the phone in the app that handles it: web pages (https://…), app deep links (myapp://…, https app links), maps (geo:lat,lng?q=…), email (mailto:…). '
-      + 'It only opens the page; nothing is sent or submitted. The phone loads the page from the internet. ' + RETURNS_OUTLINE,
+      + 'Use it for a specific URL or deep link; to launch an app by name use phone_open_app, and for a plain search use phone_web_search. '
+      + 'It only opens the page; nothing is sent or submitted. The phone loads the page from the internet. ' + RETURNS_OPENED,
     inputSchema: {
       url: z.string().describe('The full URL or deep link to open.'),
       package: z.string().optional().describe('Force a specific app to handle it, e.g. "com.android.chrome" (default: Android picks).'),
@@ -283,7 +285,7 @@ export function registerTools(server, bridge) {
   server.registerTool('phone_web_search', {
     title: 'Web search on the phone',
     description: 'Run a web search on the phone in the default search app or browser, and show the results page. Use it when the user wants the results on their phone; it is a convenience for phone_open_link with a search URL. '
-      + 'The query is sent to the phone\'s search provider. ' + RETURNS_OUTLINE,
+      + 'The query is sent to the phone\'s search provider. ' + RETURNS_OPENED,
     inputSchema: { query: z.string().describe('What to search for.') },
     annotations: act({ openWorldHint: true }),
   }, wrap(async (a) => actionResult(await bridge.run('web_search', { query: a.query, settle: 4000 }), `Searched for ${a.query}`)));
@@ -291,7 +293,7 @@ export function registerTools(server, bridge) {
   server.registerTool('phone_dial', {
     title: 'Open the dialer',
     description: 'Open the phone dialer with a number filled in. It never places the call: the user presses the call button. '
-      + 'If several dialer apps are installed, Android may ask "Complete action using"; tap one. ' + RETURNS_OUTLINE,
+      + 'If several dialer apps are installed, Android may ask "Complete action using"; tap one. ' + RETURNS_OPENED,
     inputSchema: { number: z.string().describe('Phone number, digits with optional +, spaces or dashes; USSD codes like *123# also work.') },
     annotations: act({ idempotentHint: true }),
   }, wrap(async (a) => actionResult(await bridge.run('dial', { number: a.number, settle: 3000 }), `Dialer opened with ${a.number} (not calling)`)));
@@ -344,14 +346,14 @@ export function registerTools(server, bridge) {
   server.registerTool('phone_send_files', {
     title: 'Send files to the phone',
     description: 'Copy files from this computer to the phone over Wi-Fi or USB, with no cloud. They land in Downloads/Agent Bridge on the phone. '
-      + 'Returns a JSON list of {name, size, saved: path on the phone}. Large files can take minutes.',
+      + 'Returns a JSON list of {name, size, saved: path on the phone}. Large files can take minutes. Needs a connected phone (check phone_status); for files going the other way, from the phone to this computer, use phone_received_files.',
     inputSchema: { paths: z.array(z.string()).min(1).describe('Absolute paths of files on this computer.') },
     annotations: act(),
   }, wrap(async (a) => json(await bridge.run('send_files', { paths: a.paths }, 30 * 60 * 1000))));
 
   server.registerTool('phone_received_files', {
     title: 'Files from the phone',
-    description: 'List files the user sent from the phone to this computer (Share → Agent Bridge), newest first, as JSON {folder: local folder, files: [{name, size, time}]}, so you can open or read them with your file tools. Read-only.',
+    description: 'List files the user sent from the phone to this computer (Share → Agent Bridge), newest first, as JSON {folder: local folder, files: [{name, size, time}]}, so you can open or read them with your file tools. Read-only. To send files to the phone instead, use phone_send_files.',
     inputSchema: { limit: z.number().int().positive().optional().describe('Max files to list (default 20).') },
     annotations: READ,
   }, wrap(async (a) => json(await bridge.run('received_files', { limit: a.limit ?? 20 }))));

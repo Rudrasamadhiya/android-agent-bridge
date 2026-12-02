@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1
+
+- Clearer tool descriptions where Glama's quality review found gaps: `phone_open_link`, `phone_web_search`, `phone_dial` and `phone_settings` no longer mention an `after` argument they don't take; `phone_volume`, `phone_brightness`, `phone_apps`, `phone_send_files` and `phone_received_files` now point to the right sibling tool.
+- No behaviour changes.
+
 ## 1.0.0
 
 - **First stable release.** Tool names, arguments and CLI commands are now stable and follow semantic versioning.
