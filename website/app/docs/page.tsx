@@ -155,6 +155,14 @@ export default function Docs() {
 
           <h2 id="changelog">Changelog</h2>
           <div className="change">
+            <div className="change-head"><b>v1.0.0</b><span>December 2026</span></div>
+            <ul className="doc-list">
+              <li>First stable release. The tool names, arguments and CLI commands are now stable and follow semantic versioning.</li>
+              <li>Every MCP tool carries annotations (read-only, destructive, idempotent) and documents each argument, its side effects and what it returns, so agents pick the right tool first time and clients can ask before risky actions.</li>
+              <li>CI runs the tests on Linux, macOS and Windows with Node 20, 22 and 24.</li>
+            </ul>
+          </div>
+          <div className="change">
             <div className="change-head"><b>v0.1.4</b><span>October 2026</span></div>
             <ul className="doc-list">
               <li><code>usb</code> waits a few seconds for a phone that adb has only just started to see, and tells you to tap “Allow” when the phone asks.</li>

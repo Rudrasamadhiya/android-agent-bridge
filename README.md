@@ -13,6 +13,7 @@ One `npx` command on the computer, one QR scan on the phone.
 [![npm downloads](https://img.shields.io/npm/dm/android-agent-bridge?color=3ddc97)](https://www.npmjs.com/package/android-agent-bridge)
 [![APK downloads](https://img.shields.io/github/downloads/Rudrasamadhiya/android-agent-bridge/total?color=3ddc97&label=app%20downloads)](https://github.com/Rudrasamadhiya/android-agent-bridge/releases)
 [![Android 5.0+](https://img.shields.io/badge/Android-5.0%2B-3ddc97)](#works-on)
+[![macOS | Linux | Windows](https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-3ddc97)](#quick-start)
 [![MCP](https://img.shields.io/badge/MCP-27%20tools%20%C2%B7%206%20prompts-3ddc97)](#for-agents)
 [![License: MIT](https://img.shields.io/badge/license-MIT-3ddc97)](LICENSE)
 
@@ -43,7 +44,7 @@ One `npx` command on the computer, one QR scan on the phone.
 
 ## Quick start
 
-> You need an Android phone (5.0+), Node.js 20+ and, the first time only, a USB cable.
+> You need an Android phone (5.0+), a computer running macOS, Linux or Windows with Node.js 20+ and, the first time only, a USB cable.
 
 **1. Install the app and pair, over USB.** Turn on *USB debugging* (Settings → About phone → tap *Build number* 7 times → Developer options), plug in, then:
 
