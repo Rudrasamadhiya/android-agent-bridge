@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The agent skill (`skill/SKILL.md`) now covers `phone_wake`, `phone_stop_app`, file transfer (`phone_send_files`, `phone_received_files`) and granting permissions with `phone_permissions`.
+
 ## 1.0.1
 
 - Clearer tool descriptions where Glama's quality review found gaps: `phone_open_link`, `phone_web_search`, `phone_dial` and `phone_settings` no longer mention an `after` argument they don't take; `phone_volume`, `phone_brightness`, `phone_apps`, `phone_send_files` and `phone_received_files` now point to the right sibling tool.
