@@ -31,6 +31,10 @@ You control a real phone through the `phone_*` tools (or the `npx android-agent-
 - `phone_wait_for` waits for text to appear after loading.
 - Use the direct device tools instead of navigating Settings: `phone_volume`, `phone_brightness`, `phone_toggle` (flashlight, rotation, Do Not Disturb, ringer), `phone_settings` (jump to any settings page), `phone_open_link` (web pages and deep links), `phone_device_info` (battery, app in front, permissions), `phone_notifications`. `phone_dial` only fills in the number; it never calls.
 - If you can see something in a screenshot that `phone_elements` doesn't list (custom tab bars, payment rows), call `phone_ocr`: it returns the text drawn on screen with positions. `phone_elements` with `all: true` also lists elements hidden under sheets.
+- Screen off or black? Call `phone_wake` first. A PIN, pattern or password lock stays locked: ask the user to unlock the phone.
+- An app is frozen or you need a clean start: `phone_stop_app` with its package (from `phone_apps`) force-stops it. Needs USB, and unsaved work in that app is lost, so ask first.
+- Files: `phone_send_files` copies files from this computer to the phone (they land in Downloads/Agent Bridge). `phone_received_files` lists what the user shared from the phone (Share → Agent Bridge) and the local folder, so you can open them.
+- A tool reports a missing permission (brightness, rotation, Do Not Disturb)? `phone_permissions` shows what is missing; with the phone on USB, `phone_permissions grant: true` switches those on.
 - Banking, streaming and some other apps block screenshots; the element list usually still works.
 - Ask the user before sending messages, posting, paying, deleting or anything else that can't be undone. Never type passwords or card numbers; ask the user to do that part on the phone.
 - On Android 5–6 some actions need the phone plugged in over USB; the error message says so. Tell the user.
