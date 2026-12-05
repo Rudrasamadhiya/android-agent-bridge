@@ -17,6 +17,7 @@ import readline from 'node:readline/promises';
 import { fmtSize } from './files.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
+const { version } = JSON.parse(fs.readFileSync(path.join(here, '..', 'package.json'), 'utf8'));
 const [cmd, ...rest] = process.argv.slice(2);
 
 function parseArgs(list) {
@@ -34,7 +35,11 @@ function parseArgs(list) {
 const num = (v) => (v == null || v === true ? undefined : Number(v));
 const die = (msg) => { console.error(msg); process.exit(1); };
 
-const HELP = `android-agent-bridge — let AI agents use your Android phone
+const HELP = `android-agent-bridge v${version} — let AI agents use your Android phone
+
+General
+  --version, -v             print the version
+  --help, -h                show this help
 
 Setup
   start                      run the bridge and show the QR code to pair over Wi-Fi
@@ -428,7 +433,8 @@ try {
   if (!cmd || cmd === 'mcp') {
     const { startServer } = await import('./mcp.mjs');
     await startServer();
-  } else if (cmd === 'help' || cmd === '--help' || cmd === '-h') console.log(HELP);
+  } else if (cmd === '--version' || cmd === '-v') console.log(version);
+  else if (cmd === 'help' || cmd === '--help' || cmd === '-h') console.log(HELP);
   else if (cmd === 'start') await start();
   else if (cmd === 'usb') await usb();
   else if (cmd === 'wifi') await wifi();

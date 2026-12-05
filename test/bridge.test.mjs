@@ -5,6 +5,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import WebSocket from 'ws';
 
 process.env.AAB_HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'aab-'));
@@ -117,4 +119,19 @@ test('findText prefers exact, then starts-with, then contains', async () => {
   assert.equal(findText(lines, 'bike r').text, 'Bike rentals');
   assert.equal(findText(lines, 'parcel').text, 'Parcel Bike');
   assert.equal(findText(lines, 'zzz'), null);
+});
+
+test('CLI prints its package version and lists the version flag in help', () => {
+  const cli = fileURLToPath(new URL('../server/cli.mjs', import.meta.url));
+  const expected = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
+
+  for (const flag of ['--version', '-v']) {
+    const result = spawnSync(process.execPath, [cli, flag], { encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stdout.trim(), expected);
+  }
+
+  const help = spawnSync(process.execPath, [cli, '--help'], { encoding: 'utf8' });
+  assert.equal(help.status, 0, help.stderr);
+  assert.match(help.stdout, /--version, -v\s+print the version/);
 });
