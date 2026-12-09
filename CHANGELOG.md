@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- New `--version` / `-v` CLI flag prints the installed version (#16, thanks @NginxL).
 - The agent skill (`skill/SKILL.md`) now covers `phone_wake`, `phone_stop_app`, file transfer (`phone_send_files`, `phone_received_files`) and granting permissions with `phone_permissions`.
 
 ## 1.0.1
