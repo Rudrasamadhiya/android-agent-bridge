@@ -38,8 +38,8 @@ const die = (msg) => { console.error(msg); process.exit(1); };
 const HELP = `android-agent-bridge v${version} — let AI agents use your Android phone
 
 General
-  --version, -v             print the version
-  --help, -h                show this help
+  --version, -v              print the version
+  --help, -h                 show this help
 
 Setup
   start                      run the bridge and show the QR code to pair over Wi-Fi
